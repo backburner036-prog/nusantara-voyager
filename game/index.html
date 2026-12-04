@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nusantara-I — Jelajah Sistem Kepulauan</title>
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="1280" height="720" aria-label="Nusantara-I: kapal penjelajah di Sistem Kepulauan. WASD untuk terbang, klik planet untuk autopilot, E menambang, Q memindai."></canvas>
+
+  <header id="hud-top">
+    <div class="brand">
+      <span class="ship">🚀 NUSANTARA-I</span>
+      <span class="system">Sistem Kepulauan</span>
+    </div>
+    <div class="fuel">
+      <div class="fuel-bar"><div id="fuel-fill"></div></div>
+      <span id="fuel-text">Bahan Bakar 100 / 100</span>
+    </div>
+    <div id="hud-resources"></div>
+    <div class="hud-meta"><span id="hud-sol">Sol 1</span><span id="hud-score">Misi 0/5</span></div>
+  </header>
+
+  <aside id="hud-log">
+    <h2>Log Penemuan</h2>
+    <ul id="log-list"></ul>
+  </aside>
+
+  <aside id="hud-missions">
+    <h2>Misi</h2>
+    <ul id="mission-list"></ul>
+  </aside>
+
+  <nav id="hud-actions">
+    <button id="btn-scan" title="Pindai (Q)">◉ Pindai</button>
+    <button id="btn-mine" title="Tambang (E)">⛏ Tambang</button>
+    <button id="btn-refuel" title="Isi bahan bakar di Jawa (R)">⛽ Isi BBM</button>
+    <button id="btn-upgrades" title="Upgrade (U)">⚙ Upgrade</button>
+    <button id="btn-catalog" title="Katalog (C)">✦ Katalog</button>
+    <button id="btn-missions" title="Misi (M)">☰ Misi</button>
+  </nav>
+
+  <div id="hud-hint">WASD / panah: dorong &nbsp;·&nbsp; klik planet: autopilot &nbsp;·&nbsp; E: tambang &nbsp;·&nbsp; Q: pindai &nbsp;·&nbsp; R: isi BBM di Jawa &nbsp;·&nbsp; U: upgrade &nbsp;·&nbsp; C: katalog &nbsp;·&nbsp; P: jeda</div>
+
+  <div id="toast"></div>
+
+  <section id="panel" class="hidden">
+    <div class="panel-head"><h2 id="panel-title"></h2><button id="panel-close" title="Tutup">✕</button></div>
+    <div id="panel-body"></div>
+  </section>
+
+  <section id="overlay" class="hidden">
+    <div class="overlay-card">
+      <h1 id="overlay-title"></h1>
+      <div id="overlay-body"></div>
+      <button id="overlay-button"></button>
+    </div>
+  </section>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

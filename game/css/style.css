@@ -1,0 +1,119 @@
+/* Nusantara-I — palet batik: emas #f2c14e, indigo #1b2a6b, merah bata #e2725b di atas angkasa gelap. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #05070f; }
+body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #e8ecf7; }
+
+#stage { position: relative; width: 1280px; height: 720px; margin: 0 auto; overflow: hidden; background: #070b1d; }
+#game { position: absolute; inset: 0; width: 1280px; height: 720px; display: block; }
+#status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hidden { display: none !important; }
+
+/* ——— Bar atas: emas di atas indigo, garis batik di bawah ——— */
+#hud-top {
+  position: absolute; top: 0; left: 0; right: 0; height: 52px;
+  display: flex; align-items: center; gap: 18px; padding: 0 14px;
+  background: linear-gradient(180deg, rgba(27,42,107,0.95), rgba(11,16,48,0.92));
+  border-bottom: 3px solid #f2c14e;
+  border-image: repeating-linear-gradient(90deg, #f2c14e 0 14px, #e2725b 14px 20px, #1b2a6b 20px 34px) 3;
+  z-index: 5;
+}
+.brand { display: flex; flex-direction: column; line-height: 1.1; }
+.brand .ship { font-weight: 800; font-size: 17px; letter-spacing: 1px; color: #f2c14e; }
+.brand .system { font-size: 11px; color: #9fb4e8; letter-spacing: 2px; text-transform: uppercase; }
+.fuel { display: flex; align-items: center; gap: 8px; }
+.fuel-bar { width: 150px; height: 12px; border: 1px solid #f2c14e; border-radius: 6px; overflow: hidden; background: #0a0f26; }
+#fuel-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #7fe3d0, #f2c14e); transition: width 0.2s; }
+#fuel-fill.low { background: linear-gradient(90deg, #e2725b, #ff9d5c); }
+#fuel-text { font-size: 11px; color: #dfe8ff; white-space: nowrap; }
+#hud-resources { display: flex; gap: 12px; font-size: 13px; }
+#hud-resources .res { white-space: nowrap; color: #cdd8f2; }
+#hud-resources .res b { color: #fff; font-size: 14px; }
+#hud-resources .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
+.hud-meta { margin-left: auto; display: flex; gap: 12px; font-size: 12px; color: #9fb4e8; }
+.hud-meta span { white-space: nowrap; }
+#hud-score { color: #f2c14e; font-weight: 700; }
+
+/* ——— Panel log (kiri) & misi (kanan): motif garis batik di tepi ——— */
+#hud-log, #hud-missions {
+  position: absolute; top: 62px; width: 268px; max-height: 300px; overflow: hidden;
+  background: rgba(7,11,29,0.82); border: 1px solid rgba(242,193,78,0.55); border-radius: 8px;
+  padding: 8px 10px; z-index: 4;
+}
+#hud-log { left: 12px; border-left: 4px solid #f2c14e; }
+#hud-missions { right: 12px; border-right: 4px solid #e2725b; }
+#hud-log h2, #hud-missions h2 {
+  margin: 0 0 6px; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #f2c14e;
+  border-bottom: 1px dashed rgba(242,193,78,0.5); padding-bottom: 4px;
+}
+#hud-log ul, #hud-missions ul { list-style: none; margin: 0; padding: 0; }
+#hud-log li { font-size: 12px; line-height: 1.45; color: #dfe8ff; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+#hud-log li .sol { color: #7fe3d0; font-weight: 700; margin-right: 4px; }
+#hud-missions li { font-size: 12px; line-height: 1.5; color: #cdd8f2; padding: 3px 0; }
+#hud-missions li.done { color: #7fe3d0; }
+#hud-missions li.done b { text-decoration: line-through; }
+
+/* ——— Tombol aksi bawah ——— */
+#hud-actions {
+  position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 8px; z-index: 5;
+}
+#hud-actions button {
+  font: 600 13px system-ui, sans-serif; color: #0b1030; background: #f2c14e;
+  border: 1px solid #ffd76a; border-radius: 6px; padding: 8px 12px; cursor: pointer;
+}
+#hud-actions button:hover { background: #ffd76a; }
+#hud-hint {
+  position: absolute; bottom: 8px; left: 0; right: 0; text-align: center;
+  font-size: 11px; color: #8fa3c7; z-index: 4;
+}
+
+/* ——— Toast ——— */
+#toast {
+  position: absolute; top: 64px; left: 50%; transform: translateX(-50%);
+  background: rgba(27,42,107,0.95); border: 1px solid #f2c14e; color: #ffe9b8;
+  padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 600;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 8;
+}
+#toast.show { opacity: 1; }
+
+/* ——— Panel samping (katalog / upgrade / misi) ——— */
+#panel {
+  position: absolute; top: 62px; right: 12px; width: 340px; max-height: 545px; overflow-y: auto;
+  background: rgba(7,11,29,0.96); border: 1px solid #f2c14e; border-radius: 10px; z-index: 7;
+  border-top: 4px solid #e2725b;
+}
+.panel-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px 4px; }
+.panel-head h2 { margin: 0; font-size: 15px; color: #f2c14e; }
+#panel-close { background: none; border: 1px solid #f2c14e; color: #f2c14e; border-radius: 4px; cursor: pointer; padding: 2px 8px; }
+#panel-body { padding: 4px 12px 12px; font-size: 13px; line-height: 1.5; }
+#panel-body ul { list-style: none; margin: 0; padding: 0; }
+#panel-body li { padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+#panel-body .blurb { color: #9fb4e8; font-size: 12px; }
+#panel-body .note { color: #ffd76a; font-size: 12px; }
+#panel-body .cost { color: #7fe3d0; font-size: 12px; }
+#panel-body button {
+  margin-left: 6px; font: 600 12px system-ui, sans-serif; color: #0b1030; background: #f2c14e;
+  border: none; border-radius: 4px; padding: 4px 10px; cursor: pointer;
+}
+#panel-body button:disabled { background: #3a4a6b; color: #8fa3c7; cursor: default; }
+#panel-body li.done { color: #7fe3d0; }
+
+/* ——— Overlay layar penuh (judul / jeda / akhir) ——— */
+#overlay {
+  position: absolute; inset: 0; z-index: 10;
+  background: rgba(5,7,15,0.72); display: flex; align-items: center; justify-content: center;
+}
+.overlay-card {
+  width: 620px; max-width: 90%; background: linear-gradient(180deg, #101a45, #0b1030);
+  border: 2px solid #f2c14e; border-radius: 12px; padding: 28px 32px; text-align: center;
+  border-top: 6px solid #e2725b;
+  box-shadow: 0 0 60px rgba(242,193,78,0.25);
+}
+.overlay-card h1 { margin: 0 0 12px; font-size: 30px; color: #f2c14e; letter-spacing: 1px; }
+.overlay-card p { font-size: 15px; line-height: 1.6; color: #dfe8ff; margin: 8px 0; }
+.overlay-card .note { color: #ffd76a; font-size: 13px; }
+.overlay-card button {
+  margin-top: 14px; font: 700 16px system-ui, sans-serif; color: #0b1030; background: #f2c14e;
+  border: none; border-radius: 8px; padding: 12px 28px; cursor: pointer;
+}
+.overlay-card button:hover { background: #ffd76a; }
