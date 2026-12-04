@@ -90,11 +90,13 @@ export function createUI(state, hooks) {
     els.panelTitle.textContent = title;
     els.panelBody.innerHTML = bodyHtml;
     els.panel.classList.remove('hidden');
+    state.panelOpen = true;
     document.getElementById('hud-missions').classList.add('hidden');
   }
 
   function hidePanel() {
     els.panel.classList.add('hidden');
+    state.panelOpen = false;
     document.getElementById('hud-missions').classList.remove('hidden');
   }
 

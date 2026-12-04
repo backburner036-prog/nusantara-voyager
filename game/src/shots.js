@@ -11,7 +11,7 @@ function seedLog(state, lines) {
 export function stageCover(state) {
   state.screen = 'play';
   state.ship.x = 2100;
-  state.ship.y = 1150;
+  state.ship.y = 1220;
   state.ship.angle = -Math.PI / 2;
   state.fuel = 82;
   addResource(state, 'Nikel', 12);

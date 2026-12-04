@@ -53,12 +53,15 @@ function drawPlanet(renderer, camera, body, discovered, time) {
   const y = body.y - camera.y;
   if (x < -220 || x > VIEW_WIDTH + 220 || y < -220 || y > VIEW_HEIGHT + 220) return;
 
-  // Cincin orbit tipis.
-  ctx.strokeStyle = 'rgba(242,193,78,0.16)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.arc(x, y, body.radius + 34, 0, Math.PI * 2);
-  ctx.stroke();
+  // Cincin orbit tipis — jangan gambar kalau pusat badan di bawah viewport:
+  // busurnya bisa menyentuh zona footer/bar bawah.
+  if (y <= VIEW_HEIGHT) {
+    ctx.strokeStyle = 'rgba(242,193,78,0.16)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(x, y, body.radius + 34, 0, Math.PI * 2);
+    ctx.stroke();
+  }
 
   // Bayangan sisi gelap + permukaan.
   const grad = ctx.createRadialGradient(
@@ -106,18 +109,34 @@ function drawPlanet(renderer, camera, body, discovered, time) {
   }
 
   // Label nama + resource (selalu terlihat: planet layak dicapai).
+  // Label HANYA digambar bila seluruhnya di dalam jalur aman (di bawah header,
+  // di atas bar tombol/footer, tidak terpotong tepi kiri/kanan, dan tidak
+  // bersembunyi di balik panel samping Log/Misi): kalau tidak, label
+  // disembunyikan seluruhnya — jangan digeser mengambang, jangan dibiarkan
+  // menembus panel/footer DOM, dan jangan sampai nama hilang tapi sub-label
+  // mengambang sendirian.
+  const nameY = y - body.radius - 44;
+  const subY = y - body.radius - 26;
+  const inSidePanelZone = (ly) => ly < 372 && (x < 292 || x > 988);
+  const labelsInBand = nameY >= 64 && subY <= 640 && x >= 80 && x <= VIEW_WIDTH - 80
+    && !inSidePanelZone(nameY) && !inSidePanelZone(subY);
   ctx.textAlign = 'center';
-  ctx.font = 'bold 15px system-ui, sans-serif';
-  ctx.fillStyle = discovered ? '#f2c14e' : '#8fa3c7';
-  ctx.fillText(body.name.toUpperCase(), x, y - body.radius - 44);
-  ctx.font = '12px system-ui, sans-serif';
-  ctx.fillStyle = discovered ? RESOURCE_COLORS[body.resource] : '#5f7099';
-  const label = discovered ? `◆ ${body.resource}` : '? Belum dipindai';
-  ctx.fillText(label, x, y - body.radius - 26);
+  if (labelsInBand) {
+    ctx.font = 'bold 15px system-ui, sans-serif';
+    ctx.fillStyle = discovered ? '#f2c14e' : '#8fa3c7';
+    ctx.fillText(body.name.toUpperCase(), x, nameY);
+    ctx.font = '12px system-ui, sans-serif';
+    ctx.fillStyle = discovered ? RESOURCE_COLORS[body.resource] : '#5f7099';
+    const label = discovered ? `◆ ${body.resource}` : '? Belum dipindai';
+    ctx.fillText(label, x, subY);
+  }
   if (body.home) {
-    ctx.fillStyle = '#f2c14e';
-    ctx.font = '11px system-ui, sans-serif';
-    ctx.fillText('⌂ PANGKALAN', x, y + body.radius + 22);
+    const homeY = y + body.radius + 22;
+    if (homeY >= 64 && homeY <= 640 && x >= 80 && x <= VIEW_WIDTH - 80 && !inSidePanelZone(homeY)) {
+      ctx.fillStyle = '#f2c14e';
+      ctx.font = '11px system-ui, sans-serif';
+      ctx.fillText('⌂ PANGKALAN', x, homeY);
+    }
   }
 }
 
@@ -232,6 +251,10 @@ function drawAutopilotLine(renderer, camera, state) {
 
 /** Minimap sudut kanan bawah: peta sistem + posisi kapal + target. */
 function drawMinimap(renderer, state) {
+  // Panel samping terbuka = minimap disembunyikan (panel menutupinya dan
+  // judulnya bisa membayang tembus). Latar solid supaya label canvas di
+  // belakangnya tidak tembus.
+  if (state.panelOpen) return;
   const { ctx } = renderer;
   const w = 210;
   const h = 140;
@@ -239,7 +262,7 @@ function drawMinimap(renderer, state) {
   const y0 = VIEW_HEIGHT - h - 14;
   const sx = w / 4200;
   const sy = h / 2800;
-  ctx.fillStyle = 'rgba(7,11,29,0.82)';
+  ctx.fillStyle = '#070b1d';
   ctx.strokeStyle = '#f2c14e';
   ctx.lineWidth = 1;
   ctx.beginPath();
